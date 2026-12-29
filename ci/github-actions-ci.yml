@@ -1,0 +1,39 @@
+name: wtmux-ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+
+      - name: Configure Git identity for tests
+        run: |
+          git config --global user.name "wtmux-ci"
+          git config --global user.email "ci@wtmux.local"
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Test
+        run: go test -v -count=1 ./...
+
+      - name: Build Windows binaries
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          $env:GOOS = "windows"
+          $env:GOARCH = "amd64"
+          go build -trimpath -ldflags "-s -w" -o dist/wtmux-windows-amd64.exe ./cmd/wtmux
+          $env:GOARCH = "arm64"
+          go build -trimpath -ldflags "-s -w" -o dist/wtmux-windows-arm64.exe ./cmd/wtmux

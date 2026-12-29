@@ -1,0 +1,17 @@
+# Build artifacts
+/dist/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+
+# Local scratch & editor files
+.wtmux-worktrees/
+.vscode/
+.idea/
+*.swp
+Thumbs.db
+desktop.ini
